@@ -1,0 +1,147 @@
+:root {
+    color: #192744;
+    background: #f3f6fc;
+    font-family: 'Avenir Next', 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+    font-synthesis: none;
+    --text: #192744;
+    --muted: #50617e;
+    --accent: #264dac;
+    --border: #d9e2f2;
+    --surface: #fff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+}
+
+h2 {
+    margin-bottom: 12px;
+    font-size: 1.3rem;
+}
+
+h3 {
+    font-size: 1rem;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid #4d76df;
+    outline-offset: 4px;
+}
+
+.site-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.site-header__inner,
+.page {
+    width: min(100% - 32px, 920px);
+    margin-inline: auto;
+}
+
+.site-header__inner {
+    display: flex;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.brand,
+.site-nav,
+.site-nav a,
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand {
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.brand__mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 9px;
+    color: #fff;
+    background: var(--accent);
+}
+
+.site-nav a {
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.site-nav a:hover,
+.site-nav .router-link-exact-active {
+    color: var(--accent);
+    background: #eaf1ff;
+}
+
+.page {
+    padding-block: clamp(24px, 4vw, 40px) 48px;
+}
+
+.button {
+    width: fit-content;
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: #193986;
+}
+
+.button--light {
+    background: #fff;
+    color: #1d3875;
+}
+
+.button--light:hover {
+    background: #e8f0ff;
+}
+
+@media (max-width: 500px) {
+    .site-header__inner {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-block: 10px;
+    }
+}
