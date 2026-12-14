@@ -17,6 +17,19 @@ function sendJson(response, statusCode, body) {
     response.end(JSON.stringify(body));
 }
 
+/** @param {import('node:http').IncomingMessage} request */
+async function readJsonBody(request) {
+    let rawBody = '';
+
+    request.setEncoding('utf-8');
+
+    for await (const chunk of request) {
+        rawBody += chunk;
+    }
+
+    return JSON.parse(rawBody);
+}
+
 const server = createServer(async (request, response) => {
     if (request.method === 'GET') {
         switch (request.url) {
@@ -31,17 +44,10 @@ const server = createServer(async (request, response) => {
     }
 
     if (request.method === 'POST' && request.url === '/tasks') {
-        let rawBody = '';
         let parsedBody;
 
         try {
-            request.setEncoding('utf-8');
-
-            for await (const chunk of request) {
-                rawBody += chunk;
-            }
-
-            parsedBody = JSON.parse(rawBody);
+            parsedBody = await readJsonBody(request);
         } catch {
             sendJson(response, 400, { error: 'Не удалось прочитать JSON' });
             return;
@@ -64,6 +70,49 @@ const server = createServer(async (request, response) => {
         return;
     }
 
+    if (request.method === 'PATCH') {
+        const { pathname } = new URL(request.url ?? '/', 'http://127.0.0.1');
+        const taskRouteMatch = pathname.match(/^\/tasks\/([^/]+)$/);
+
+        if (taskRouteMatch) {
+            const rawTaskId = taskRouteMatch[1];
+            const taskId = Number(rawTaskId);
+
+            if (!/^\d+$/.test(rawTaskId) || !Number.isSafeInteger(taskId) || taskId < 1) {
+                sendJson(response, 400, { error: 'Некорректный ID задачи' });
+                return;
+            }
+
+            let parsedBody;
+
+            try {
+                parsedBody = await readJsonBody(request);
+            } catch {
+                sendJson(response, 400, { error: 'Не удалось прочитать JSON' });
+                return;
+            }
+
+            const taskDoneStatus = parsedBody?.done;
+
+            if (typeof taskDoneStatus !== 'boolean') {
+                sendJson(response, 400, { error: 'Поле done должно быть булевым' });
+                return;
+            }
+
+            const foundTask = tasks.find((task) => task.id === taskId);
+
+            if (!foundTask) {
+                sendJson(response, 404, { error: 'Задача не найдена' });
+                return;
+            }
+
+            foundTask.done = taskDoneStatus;
+
+            sendJson(response, 200, foundTask);
+            return;
+        }
+    }
+
     sendJson(response, 404, { error: 'Not Found' });
 });
 
@@ -74,6 +123,7 @@ const server = createServer(async (request, response) => {
 // Флаг -i вывод статуса и заголовка ответа
 // Флаг -H заголовок запроса
 // Флаг -d тело запроса
+// Флаг -X PATCH явно выбирает метод
 server.listen(3000, '127.0.0.1', () => {
     console.log('Сервер слушает http://127.0.0.1:3000');
 });
