@@ -1,36 +1,76 @@
 <template>
-    <section class="tasks" aria-labelledby="tasks-title" :aria-busy="isLoading">
-        <h1 id="tasks-title">Задачи</h1>
+    <section aria-labelledby="tasks-title" :aria-busy="isLoading">
+        <h1
+            id="tasks-title"
+            class="text-3xl font-bold tracking-tight sm:text-5xl"
+        >
+            Задачи
+        </h1>
 
-        <p v-if="isLoading" class="task-state" role="status">
-            Загружаем задачи…
-        </p>
+        <UAlert
+            v-if="loadError"
+            class="mt-6"
+            color="error"
+            variant="soft"
+            role="alert"
+            :description="loadError"
+        >
+            <template #actions>
+                <UButton type="button" @click="loadTasks">Повторить</UButton>
+            </template>
+        </UAlert>
 
-        <div v-else-if="loadError" class="task-state">
-            <p role="alert">{{ loadError }}</p>
-            <button class="button" type="button" @click="loadTasks">
-                Повторить
-            </button>
-        </div>
+        <UCard v-else-if="isLoading || tasks.length === 0" class="mt-6">
+            <div
+                class="grid min-h-24 place-content-center justify-items-center gap-3 text-center"
+                role="status"
+            >
+                <template v-if="isLoading">Загружаем задачи…</template>
+                <template v-else>
+                    <ListTodo
+                        class="text-primary"
+                        :size="27"
+                        aria-hidden="true"
+                    />
+                    <p>Задач пока нет</p>
+                </template>
+            </div>
+        </UCard>
 
-        <div v-else-if="tasks.length === 0" class="task-state" role="status">
-            <ListTodo :size="27" aria-hidden="true" />
-            <p>Задач пока нет</p>
-        </div>
-
-        <ul v-else class="task-list" role="list">
-            <li v-for="task in tasks" :key="task.id" class="task">
+        <ul
+            v-else
+            class="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white"
+            role="list"
+        >
+            <li
+                v-for="task in tasks"
+                :key="task.id"
+                class="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]"
+            >
                 <CircleCheck
                     v-if="task.done"
-                    class="task__done-icon"
+                    class="text-success"
                     :size="21"
                     aria-hidden="true"
                 />
-                <Circle v-else :size="21" aria-hidden="true" />
-                <span class="task__title">{{ task.title }}</span>
-                <span class="task__status">{{
-                    task.done ? 'Выполнена' : 'К выполнению'
+                <Circle
+                    v-else
+                    class="text-slate-500"
+                    :size="21"
+                    aria-hidden="true"
+                />
+
+                <span class="font-semibold wrap-anywhere">{{
+                    task.title
                 }}</span>
+
+                <UBadge
+                    :color="task.done ? 'success' : 'neutral'"
+                    variant="soft"
+                    class="col-start-2 justify-self-start sm:col-start-3"
+                >
+                    {{ task.done ? 'Выполнена' : 'К выполнению' }}
+                </UBadge>
             </li>
         </ul>
     </section>
@@ -73,71 +113,3 @@ async function loadTasks() {
 
 onMounted(loadTasks)
 </script>
-
-<style scoped>
-.task-state,
-.task-list {
-    margin-top: 24px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--surface);
-}
-
-.task-state {
-    display: flex;
-    min-height: 148px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 22px;
-    text-align: center;
-}
-
-.task-state > svg {
-    color: var(--accent);
-}
-
-.task-list {
-    padding: 0;
-    list-style: none;
-}
-
-.task {
-    display: grid;
-    grid-template-columns: 21px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
-    color: var(--muted);
-}
-
-.task + .task {
-    border-top: 1px solid var(--border);
-}
-
-.task__title {
-    color: var(--text);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.task__status {
-    font-size: 0.875rem;
-}
-
-.task__done-icon {
-    color: #167256;
-}
-
-@media (max-width: 460px) {
-    .task {
-        grid-template-columns: 21px minmax(0, 1fr);
-        row-gap: 4px;
-    }
-
-    .task__status {
-        grid-column: 2;
-    }
-}
-</style>

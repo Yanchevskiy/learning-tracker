@@ -4,7 +4,15 @@ import vue from 'eslint-plugin-vue'
 
 export default withVueTs(
     { rootDir: import.meta.dirname },
-    { ignores: ['dist/**', 'dist-ssr/**', 'coverage/**'] },
+    {
+        ignores: [
+            'dist/**',
+            'dist-ssr/**',
+            'coverage/**',
+            'auto-imports.d.ts',
+            'components.d.ts',
+        ],
+    },
     vue.configs['flat/essential'],
     vueTsConfigs.recommended,
     eslintConfigPrettier,

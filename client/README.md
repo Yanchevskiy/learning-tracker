@@ -21,3 +21,7 @@
 - `npm run format:check` — проверка форматирования. `npm run format` применяет форматирование Prettier.
 - `npm run build` — проверка типов и сборка.
 - `npm run test:unit -- --run` — однократный запуск тестов.
+
+## Компоненты
+
+Nuxt UI подключён к Vue через Vite. Компоненты с префиксом `U` доступны в шаблонах без ручного импорта. Для формы задач пригодятся [UFormField](https://ui.nuxt.com/docs/components/form-field), [UInput](https://ui.nuxt.com/docs/components/input) и [UButton](https://ui.nuxt.com/docs/components/button). [Настройка Nuxt UI для Vue](https://ui.nuxt.com/docs/getting-started/installation/vue)
