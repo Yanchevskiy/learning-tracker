@@ -7,13 +7,46 @@
             Задачи
         </h1>
 
+        <UCard v-if="!isLoading && !loadErrorText" class="mt-6">
+            <form
+                class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                @submit.prevent="createTask"
+            >
+                <UFormField
+                    label="Новая задача"
+                    name="title"
+                    required
+                    :error="createErrorText || undefined"
+                >
+                    <UInput
+                        class="w-full"
+                        v-model="newTaskTitle"
+                        placeholder="Например, проверить ответ API"
+                        @update:model-value="createErrorText = ''"
+                    />
+                </UFormField>
+
+                <UButton
+                    class="justify-center"
+                    type="submit"
+                    label="Добавить"
+                    :disabled="isLoading"
+                    :loading="isCreating"
+                >
+                    <template #leading>
+                        <Plus :size="17" aria-hidden="true" />
+                    </template>
+                </UButton>
+            </form>
+        </UCard>
+
         <UAlert
-            v-if="loadError"
+            v-if="loadErrorText"
             class="mt-6"
             color="error"
             variant="soft"
             role="alert"
-            :description="loadError"
+            :description="loadErrorText"
         >
             <template #actions>
                 <UButton type="button" @click="loadTasks">Повторить</UButton>
@@ -45,29 +78,19 @@
             <li
                 v-for="task in tasks"
                 :key="task.id"
-                class="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]"
+                class="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
             >
-                <CircleCheck
-                    v-if="task.done"
-                    class="text-success"
-                    :size="21"
-                    aria-hidden="true"
+                <UCheckbox
+                    :model-value="task.done"
+                    :label="task.title"
+                    :ui="{ label: 'font-semibold wrap-anywhere' }"
+                    disabled
                 />
-                <Circle
-                    v-else
-                    class="text-slate-500"
-                    :size="21"
-                    aria-hidden="true"
-                />
-
-                <span class="font-semibold wrap-anywhere">{{
-                    task.title
-                }}</span>
 
                 <UBadge
                     :color="task.done ? 'success' : 'neutral'"
                     variant="soft"
-                    class="col-start-2 justify-self-start sm:col-start-3"
+                    class="ml-6 justify-self-start sm:ml-0"
                 >
                     {{ task.done ? 'Выполнена' : 'К выполнению' }}
                 </UBadge>
@@ -79,7 +102,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
-import { Circle, CircleCheck, ListTodo } from '@lucide/vue'
+import { ListTodo, Plus } from '@lucide/vue'
 
 type Task = {
     id: number
@@ -87,13 +110,53 @@ type Task = {
     done: boolean
 }
 
-const tasks = ref<Task[]>([])
 const isLoading = ref(true)
-const loadError = ref('')
+const tasks = ref<Task[]>([])
+const loadErrorText = ref('')
+
+const isCreating = ref(false)
+const newTaskTitle = ref('')
+const createErrorText = ref('')
+
+async function createTask() {
+    if (isCreating.value) {
+        return
+    }
+
+    isCreating.value = true
+    createErrorText.value = ''
+
+    try {
+        const response = await fetch('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: newTaskTitle.value }),
+        })
+
+        if (response.status === 400) {
+            const body = await response.json()
+            createErrorText.value = body.error
+            return
+        }
+
+        if (response.status !== 201) {
+            throw new Error(`HTTP ${response.status}`)
+        }
+
+        const createdTask: Task = await response.json()
+
+        tasks.value.push(createdTask);
+        newTaskTitle.value = ''
+    } catch {
+        createErrorText.value = 'Не удалось добавить задачу. Попробуй ещё раз.'
+    } finally {
+        isCreating.value = false
+    }
+}
 
 async function loadTasks() {
     isLoading.value = true
-    loadError.value = ''
+    loadErrorText.value = ''
 
     try {
         const response = await fetch('/api/tasks')
@@ -104,8 +167,7 @@ async function loadTasks() {
 
         tasks.value = await response.json()
     } catch {
-        loadError.value =
-            'Не удалось загрузить задачи. Проверь, запущен ли сервер.'
+        loadErrorText.value = 'Не удалось загрузить задачи. Проверь, запущен ли сервер.'
     } finally {
         isLoading.value = false
     }

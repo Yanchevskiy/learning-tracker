@@ -10,11 +10,13 @@
             >
                 Маршрут обучения
             </h1>
+
             <p class="mt-3 max-w-lg text-blue-100">
                 От первого HTTP-сервера на Node.js до API на Go. Практикуемся на
                 одном проекте — трекере учебных задач.
             </p>
         </div>
+
         <UButton
             to="/tasks"
             color="neutral"
@@ -41,21 +43,27 @@
                 "
                 :aria-current="index === 0 ? 'step' : undefined"
             >
-                <span class="text-sm text-slate-600 tabular-nums">{{
-                    index + 1
-                }}</span>
+                <span class="text-sm text-slate-600 tabular-nums">
+                    {{ index + 1 }}
+                </span>
+
                 <component
                     :is="chapter.icon"
                     class="text-primary"
                     :size="22"
                     aria-hidden="true"
                 />
+
                 <div>
-                    <h3 class="font-semibold">{{ chapter.title }}</h3>
+                    <h3 class="font-semibold">
+                        {{ chapter.title }}
+                    </h3>
+
                     <p class="mt-0.5 text-sm text-slate-600">
                         {{ chapter.description }}
                     </p>
                 </div>
+
                 <UBadge
                     v-if="index === 0"
                     variant="soft"
