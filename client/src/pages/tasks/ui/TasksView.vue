@@ -80,12 +80,23 @@
                 :key="task.id"
                 class="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
             >
-                <UCheckbox
-                    :model-value="task.done"
-                    :label="task.title"
-                    :ui="{ label: 'font-semibold wrap-anywhere' }"
-                    disabled
-                />
+                <div>
+                    <UCheckbox
+                        :model-value="task.done"
+                        :label="task.title"
+                        :ui="{ label: 'font-semibold wrap-anywhere' }"
+                        :disabled="updatingStatusTaskIds.has(task.id)"
+                        @update:model-value="toggleTaskStatus(task)"
+                    />
+
+                    <p
+                        v-if="statusErrorByTaskId.has(task.id)"
+                        class="mt-1 ml-6 text-sm text-error"
+                        role="alert"
+                    >
+                        {{ statusErrorByTaskId.get(task.id) }}
+                    </p>
+                </div>
 
                 <UBadge
                     :color="task.done ? 'success' : 'neutral'"
@@ -118,6 +129,23 @@ const isCreating = ref(false)
 const newTaskTitle = ref('')
 const createErrorText = ref('')
 
+const updatingStatusTaskIds = ref(new Set<number>())
+const statusErrorByTaskId = ref(new Map<number, string>())
+
+async function readApiError(response: Response, fallbackMessage: string) {
+    try {
+        const parsedBody = (await response.json()) as { error?: unknown }
+
+        if (typeof parsedBody?.error === 'string' && parsedBody.error.trim()) {
+            return parsedBody.error
+        }
+    } catch {
+        // Тело ответа не является JSON — вернём запасное сообщение
+    }
+
+    return fallbackMessage
+}
+
 async function createTask() {
     if (isCreating.value) {
         return
@@ -134,8 +162,11 @@ async function createTask() {
         })
 
         if (response.status === 400) {
-            const body = await response.json()
-            createErrorText.value = body.error
+            createErrorText.value = await readApiError(
+                response,
+                'Проверь название задачи.',
+            )
+
             return
         }
 
@@ -145,12 +176,54 @@ async function createTask() {
 
         const createdTask: Task = await response.json()
 
-        tasks.value.push(createdTask);
+        tasks.value.push(createdTask)
         newTaskTitle.value = ''
     } catch {
         createErrorText.value = 'Не удалось добавить задачу. Попробуй ещё раз.'
     } finally {
         isCreating.value = false
+    }
+}
+
+async function toggleTaskStatus(task: Task) {
+    if (updatingStatusTaskIds.value.has(task.id)) {
+        return
+    }
+
+    updatingStatusTaskIds.value.add(task.id)
+    statusErrorByTaskId.value.delete(task.id)
+
+    try {
+        const response = await fetch(`/api/tasks/${task.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ done: !task.done }),
+        })
+
+        if (response.status === 400 || response.status === 404) {
+            const errorMessage = await readApiError(
+                response,
+                'Не удалось обновить статус задачи.',
+            )
+            statusErrorByTaskId.value.set(task.id, errorMessage)
+
+            return
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`)
+        }
+
+        const updatedTask: Task = await response.json()
+
+        Object.assign(task, updatedTask)
+    } catch {
+        statusErrorByTaskId.value.set(
+            task.id,
+            'Не удалось обновить статус задачи. Попробуй ещё раз.',
+        )
+    } finally {
+        updatingStatusTaskIds.value.delete(task.id)
     }
 }
 
