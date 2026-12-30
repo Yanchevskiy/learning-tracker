@@ -31,8 +31,18 @@ async function readJsonBody(request) {
 }
 
 const server = createServer(async (request, response) => {
+    let pathname = '';
+
+    try {
+        pathname = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
+    } catch {
+        sendJson(response, 400, { error: 'Некорректный URL' });
+        return;
+    }
+
+
     if (request.method === 'GET') {
-        switch (request.url) {
+        switch (pathname) {
             case '/health':
                 sendJson(response, 200, { status: 'ok' });
                 return;
@@ -43,7 +53,7 @@ const server = createServer(async (request, response) => {
         }
     }
 
-    if (request.method === 'POST' && request.url === '/tasks') {
+    if (request.method === 'POST' && pathname === '/tasks') {
         let parsedBody;
 
         try {
@@ -71,7 +81,6 @@ const server = createServer(async (request, response) => {
     }
 
     if (request.method === 'PATCH') {
-        const { pathname } = new URL(request.url ?? '/', 'http://127.0.0.1');
         const taskRouteMatch = pathname.match(/^\/tasks\/([^/]+)$/);
 
         if (taskRouteMatch) {
