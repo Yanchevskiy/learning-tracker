@@ -116,14 +116,6 @@ const server = createServer(async (request, response) => {
     sendJson(response, 404, { error: 'Not Found' });
 });
 
-// Локальный запуск node index.mjs
-// Проверка GET curl -i http://127.0.0.1:3000/tasks|health|unknown
-// Проверка POST curl -i http://127.0.0.1:3000/tasks -H 'Content-Type: application/json' -d '{"title":"  Изучить HTTP  "}'
-// curl отправка запроса из терминала
-// Флаг -i вывод статуса и заголовка ответа
-// Флаг -H заголовок запроса
-// Флаг -d тело запроса
-// Флаг -X PATCH явно выбирает метод
 server.listen(3000, '127.0.0.1', () => {
     console.log('Сервер слушает http://127.0.0.1:3000');
 });

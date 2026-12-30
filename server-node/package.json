@@ -1,0 +1,13 @@
+{
+    "name": "server-node",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node index.mjs",
+        "dev": "node --watch index.mjs"
+    },
+    "engines": {
+        "node": "^22.18.0 || >=24.12.0"
+    }
+}
