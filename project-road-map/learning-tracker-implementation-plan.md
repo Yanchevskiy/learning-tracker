@@ -132,9 +132,9 @@ curl -i -X PATCH http://127.0.0.1:3000/tasks/1 \
 
 ### Прогресс главы
 
-- [ ] Подготовить эталон `server-node/` к автотестам и корректной работе процесса.
+- [x] Подготовить эталон `server-node/` к автотестам и корректной работе процесса.
   - [x] Перенести `server/` в `server-node/`, добавить `package.json` (`start`, `dev`), создать локальный `server-node/README.md` и вынести запуск из корневого `README.md`.
-  - [ ] Доработать `server-node/index.mjs`: единый разбор `pathname` через `new URL(...)` для всех маршрутов, лимит размера тела в `readJsonBody` (`413 Payload Too Large`), проверка, что JSON-тело является объектом (а не `null` или примитивом), чтение `PORT` из `process.env` и корректная остановка по `SIGINT`/`SIGTERM` (`server.close()`).
+  - [x] Доработать `server-node/index.mjs`: единый разбор `pathname` через `new URL(...)` для всех маршрутов, лимит размера тела в `readJsonBody` (`413 Payload Too Large`), проверка, что JSON-тело является объектом (а не `null` или примитивом), чтение `PORT` из `process.env` и корректная остановка по `SIGINT`/`SIGTERM` (`server.close()`).
 - [ ] Создать пакет контрактных HTTP-тестов `api-tests/` на `node:test` и `fetch`.
   - [ ] Настроить `api-tests/package.json` и запуск тестов по `API_BASE_URL` (с возможностью поднимать тестируемый сервер как отдельный процесс на свободном порту).
   - [ ] Покрыть тестами `GET /health`, `GET /tasks` (включая query-параметры в URL), `POST /tasks`, `PATCH /tasks/:id` и ошибки (`400` на битый JSON, не-объект, пустой `title`, неверный `id` и `done`; `404` на неизвестный маршрут и отсутствующую задачу; `413` на превышение лимита тела).
@@ -151,9 +151,9 @@ curl -i -X PATCH http://127.0.0.1:3000/tasks/1 \
   - [ ] Прогнать без изменений весь набор `api-tests/` против `server-fastify/`.
   - [ ] Проверить работу `client/` с `server-fastify/` без правок фронтенд-кода и обновить `README.md`.
 
-**Текущее состояние.** Глава 1 завершена. Папка `server/` перенесена в `server-node/`, добавлены `server-node/package.json` и `server-node/README.md`, корневой `README.md` переведён в формат карты модулей репозитория.
+**Текущее состояние.** Эталон `server-node/` полностью подготовлен и проверен: вынесен единый разбор `pathname`, добавлен защищённый `readJsonBody` с лимитом 64 КБ (`413`) и проверкой на JSON-объект (`400`), централизован обработчик ошибок `handleHttpError`, настроены `PORT`/`HOST` из `process.env`, `graceful shutdown` по `SIGINT`/`SIGTERM` и проверка JSDoc-типов через `npm --prefix server-node run type-check`.
 
-**Следующий шаг.** Доработать `server-node/index.mjs`: единый разбор `pathname`, лимит тела запроса (`413`), проверку JSON-объекта, конфигурируемый `PORT` и `graceful shutdown`, и проверить граничные случаи через `curl`.
+**Следующий шаг.** Создать пакет чёрноящичных контрактных HTTP-тестов `api-tests/` на `node:test` и `fetch` и добиться зелёного прогона против `server-node/`.
 
 ### 1. Подготовить эталон `server-node/`
 

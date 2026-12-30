@@ -1,3 +1,4 @@
+// @ts-check
 import { createServer } from 'node:http';
 
 class HttpError extends Error {
@@ -28,7 +29,16 @@ function sendJson(response, statusCode, body) {
     response.end(JSON.stringify(body));
 }
 
+/**
+ * @param {import('node:http').IncomingMessage} request
+ * @param {import('node:http').ServerResponse} response
+ * @param {unknown} error
+ */
 function handleHttpError(request, response, error) {
+    if (response.headersSent) {
+        return;
+    }
+
     if (error instanceof HttpError) {
         if (error.statusCode === 413) {
             response.setHeader('Connection', 'close');
@@ -40,13 +50,13 @@ function handleHttpError(request, response, error) {
     }
 
     console.error(error);
-
-    if (!response.headersSent) {
-        sendJson(response, 500, { error: 'Внутренняя ошибка сервера' });
-    }
+    sendJson(response, 500, { error: 'Внутренняя ошибка сервера' });
 }
 
-/** @param {import('node:http').IncomingMessage} request */
+/**
+ * @param {import('node:http').IncomingMessage} request
+ * @returns {Promise<Record<string, unknown>>}
+ */
 async function readJsonBody(request) {
     const MAX_BYTES = 64 * 1024; // 64Kb
 
@@ -161,6 +171,43 @@ const server = createServer(async (request, response) => {
     }
 });
 
-server.listen(3000, '127.0.0.1', () => {
-    console.log('Сервер слушает http://127.0.0.1:3000');
+const host = process.env.HOST || '127.0.0.1';
+const rawPort = process.env.PORT?.trim();
+const port = rawPort ? Number(rawPort) : 3000;
+
+if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    console.error(`Некорректный PORT: ${process.env.PORT}`);
+    process.exit(1);
+}
+
+server.listen(port, host, () => {
+    const address = server.address();
+    const actualPort = typeof address === 'object' && address !== null ? address.port : port;
+
+    console.log(`Сервер слушает http://${host}:${actualPort}`);
 });
+
+let isShuttingDown = false;
+
+/** @param {NodeJS.Signals} signal */
+function shutdown(signal) {
+    if (isShuttingDown) {
+        return;
+    }
+
+    isShuttingDown = true;
+    console.log(`Получен ${signal}, закрываем сервер...`);
+
+    server.close(() => {
+        console.log('Сервер корректно остановлен');
+        process.exit(0);
+    });
+
+    setTimeout(() => {
+        console.error('Таймаут остановки, принудительный выход');
+        process.exit(1);
+    }, 5000).unref();
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

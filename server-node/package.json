@@ -5,9 +5,14 @@
     "type": "module",
     "scripts": {
         "start": "node index.mjs",
-        "dev": "node --watch index.mjs"
+        "dev": "node --watch index.mjs",
+        "type-check": "tsc --noEmit"
     },
     "engines": {
         "node": "^22.18.0 || >=24.12.0"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "typescript": "^7.1.2"
     }
 }
